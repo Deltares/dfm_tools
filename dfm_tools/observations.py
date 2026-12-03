@@ -773,7 +773,7 @@ def _uhslc_ssh_retrieve_data_oneds(e, ds_list):
     
     In all error-cases, nothing is appended to ds_list.
     """
-    from httpx import HTTPError
+    from requests import HTTPError
     try:
         ds = e.to_xarray()
         ds = _preprocess_uhslc_erddap(ds)
