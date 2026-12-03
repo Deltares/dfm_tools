@@ -363,7 +363,7 @@ def _ioc_get_json(showall="a"):
     if resp.status_code==404: #continue to next station if not found
         raise Exception(f'url 404: {resp.text}')
     resp_json = resp.json()
-    ioc_catalog_pd = pd.DataFrame.from_dict(resp_json)
+    ioc_catalog_pd = pd.DataFrame(resp_json)
     
     #set ssc_id as index
     ioc_catalog_pd = ioc_catalog_pd.set_index('Code',drop=False)
@@ -957,7 +957,7 @@ def ioc_ssh_retrieve_data(row, time_min, time_max, subset_hourly=False):
         resp_json = resp.json()
         if 'error' in resp.json()[0].keys():
             raise Exception(resp.text)
-        data_pd_one = pd.DataFrame.from_dict(resp_json)
+        data_pd_one = pd.DataFrame(resp_json)
         results_list.append(data_pd_one)
     print(" ", end="")
     
