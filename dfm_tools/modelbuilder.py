@@ -320,8 +320,8 @@ def preprocess_merge_meteofiles_era5(
         # https://github.com/Deltares/dfm_tools/issues/1253
         if varkey == "ssr":
             logger.warning(
-                "you are using ssr/netsolarradiation, beware that this "
-                "quantity only exists in Delft3D-FM 2026.01 and above."
+                "you are using ssr/netsolarradiation, beware that this quantity only "
+                "exists in Delft3D-FM 2026.01 (DIMRset 2.29.28) and above."
                 )
 
         fn_match_pattern = f'era5_{varkey}_*.nc'
