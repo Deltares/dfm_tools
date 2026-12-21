@@ -2,7 +2,7 @@ from typing import Any, Callable, Dict
 import functools
 
 DEPRECATED_OPTIONS_EXTOLD_DICT = {
-    'ext_old': 'extmodel',
+    'ext_old': 'extmodel of type `hydrolib.core.dflowfm.ext.ExtModel()`',
     'ext_new': 'extmodel',
 }
 
