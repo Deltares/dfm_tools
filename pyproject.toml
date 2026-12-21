@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dfm_tools"
-version = "0.48.0"
+dynamic = ["version"]
 maintainers = [{ name = "Jelmer Veenstra", email = "jelmer.veenstra@deltares.nl" }]
 description = "dfm_tools are pre- and post-processing tools for Delft3D FM"
 readme = "README.md"
@@ -43,8 +43,8 @@ dependencies = [
 	"cdsapi>=0.7.5",
 	#pydap>=3.4.0 is the first with support for newer python versions
 	"pydap>=3.4.0",
-	#erddapy>=2.0.2 is the first version to support py310
-	"erddapy>=2.0.2",
+	#erddapy>=3.2.0 uses requests.HTTPError instead of httpx.HTTPError
+	"erddapy>=3.2.0",
 	#copernicusmarine>=2.0.0 has breaking changes compared to v1
 	"copernicusmarine>=2.0.0",
 	#rws-ddlpy>=0.11.0 enforced conversion of strings to char arrays and exposed and updated default catalog filter
@@ -76,7 +76,6 @@ Issues = "https://github.com/deltares/dfm_tools/issues"
 
 [project.optional-dependencies]
 dev = [
-	"bump2version>=0.5.11",
 	"flake8",
 	"flake8-pyproject", # required to read the config from pyproject.toml
 	"pytest",
@@ -99,6 +98,9 @@ examples = [
 
 [tool.setuptools]
 packages = ["dfm_tools"]
+
+[tool.setuptools.dynamic]
+version = {attr = "dfm_tools.__version__"}
 
 [tool.pytest.ini_options]
 console_output_style = "count"
@@ -163,7 +165,7 @@ bottleneck = "==1.5.0"
 xugrid = "==0.15.3"
 cdsapi = "==0.7.5"
 pydap = "==3.4.0"
-erddapy = "==2.0.2"
+erddapy = "==3.2.0"
 copernicusmarine = "==2.0.0"
 rws-ddlpy = "==0.11.0"
 pooch = "==1.1.0"
