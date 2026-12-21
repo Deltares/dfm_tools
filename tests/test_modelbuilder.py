@@ -422,14 +422,21 @@ def test_preprocess_merge_meteofiles_era5_missing_files(tmp_path, ds_era5_empty)
     assert "No files found for pattern" in str(e.value)
 
 
-def test_modelbuilder_deprecated_extold():
-    with pytest.raises(DeprecationWarning):
+def test_modelbuilder_deprecated_extnew_extold():
+    extnew_err = "use 'extmodel' instead"
+    extold_err = "'extmodel of type `hydrolib.core.dflowfm.ext.ExtModel()`' instead"
+    with pytest.raises(DeprecationWarning) as e:
         dfmt.interpolate_tide_to_bc(ext_new=None)
-    with pytest.raises(DeprecationWarning):
+    assert extnew_err in str(e.value)
+    with pytest.raises(DeprecationWarning) as e:
         dfmt.constant_to_bc(ext_new=None)
-    with pytest.raises(DeprecationWarning):
+    assert extnew_err in str(e.value)
+    with pytest.raises(DeprecationWarning) as e:
         dfmt.cmems_nc_to_bc(ext_new=None)
-    with pytest.raises(DeprecationWarning):
+    assert extnew_err in str(e.value)
+    with pytest.raises(DeprecationWarning) as e:
         dfmt.cmems_nc_to_ini(ext_old=None)
-    with pytest.raises(DeprecationWarning):
+    assert extold_err in str(e.value)
+    with pytest.raises(DeprecationWarning) as e:
         dfmt.preprocess_merge_meteofiles_era5(ext_old=None)
+    assert extold_err in str(e.value)

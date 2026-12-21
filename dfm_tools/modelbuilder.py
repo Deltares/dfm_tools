@@ -547,9 +547,6 @@ def make_paths_relative(mdu_file:str):
     dir_model = os.path.dirname(mdu_file)
     mdu_existing = hcdfm.FMModel(mdu_file, recurse=False)
     file_list = [mdu_file]
-    ext_old = mdu_existing.external_forcing.extforcefile
-    if ext_old is not None:
-        file_list.append(ext_old.filepath)
     extmodel = mdu_existing.external_forcing.extforcefilenew
     if extmodel is not None:
         file_list.append(extmodel.filepath)
