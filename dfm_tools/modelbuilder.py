@@ -97,7 +97,17 @@ def constant_to_bc(extmodel: hcdfm.ExtModel, file_pli, constant=0):
 
 
 @deprecated_python_option(**DEPRECATED_OPTIONS_EXTOLD_DICT)
-def cmems_nc_to_bc(extmodel, list_quantities, tstart, tstop, file_pli, dir_pattern, dir_output, conversion_dict=None, refdate_str=None):
+def cmems_nc_to_bc(
+        extmodel: hcdfm.ExtModel,
+        list_quantities,
+        tstart,
+        tstop,
+        file_pli,
+        dir_pattern,
+        dir_output,
+        conversion_dict=None,
+        refdate_str=None,
+):
     if conversion_dict is None:
         conversion_dict = dfmt.get_conversion_dict()
     
@@ -148,7 +158,7 @@ def cmems_nc_to_bc(extmodel, list_quantities, tstart, tstop, file_pli, dir_patte
 
 @deprecated_python_option(**DEPRECATED_OPTIONS_EXTOLD_DICT)
 def cmems_nc_to_ini(
-        extmodel,
+        extmodel: hcdfm.ExtModel,
         dir_output,
         list_quantities,
         tstart,
@@ -263,7 +273,7 @@ def cmems_nc_to_ini(
 
 @deprecated_python_option(**DEPRECATED_OPTIONS_EXTOLD_DICT)
 def preprocess_merge_meteofiles_era5(
-        extmodel,
+        extmodel: hcdfm.ExtModel,
         varkey_list,
         dir_data,
         dir_output,
