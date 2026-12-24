@@ -2,10 +2,6 @@
 Pre- and postprocessing D-FlowFM model input and output files
 """
 
-__author__ = """Jelmer Veenstra"""
-__email__ = "jelmer.veenstra@deltares.nl"
-__version__ = "0.48.0"
-
 from dfm_tools.deprecated_functions import *
 from dfm_tools.download import *
 from dfm_tools.get_nc import *
@@ -21,3 +17,11 @@ from dfm_tools.coastlines import *
 from dfm_tools import data
 from dfm_tools.modelbuilder import *
 from dfm_tools.observations import *
+from importlib.metadata import PackageNotFoundError, version
+
+
+try:
+    __version__ = version("hatyan")
+except PackageNotFoundError:  # pragma: no cover
+    # Only when importing directly from source without installation
+    __version__ = "unknown"
