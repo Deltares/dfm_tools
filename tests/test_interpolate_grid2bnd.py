@@ -583,14 +583,19 @@ def test_ext_add_boundary_object_per_polyline_onepolyline(tmp_path):
         """)
     
     # new ext
-    ext_new = hcdfm.ExtModel()
+    extmodel = hcdfm.ExtModel()
     forcingmodel_object = hcdfm.ForcingModel()
-    boundary_object = hcdfm.Boundary(quantity='waterlevelbnd',
-                                     locationfile=file_pli,
-                                     forcingfile=forcingmodel_object)
-    ext_add_boundary_object_per_polyline(ext_new=ext_new, boundary_object=boundary_object)
-    assert len(ext_new.boundary) == 1
-    polyfile_names = [os.path.basename(x.locationfile.filepath) for x in ext_new.boundary]
+    boundary_object = hcdfm.Boundary(
+        quantity='waterlevelbnd',
+        locationfile=file_pli,
+        forcingfile=forcingmodel_object,
+    )
+    ext_add_boundary_object_per_polyline(
+        extmodel=extmodel,
+        boundary_object=boundary_object,
+    )
+    assert len(extmodel.boundary) == 1
+    polyfile_names = [os.path.basename(x.locationfile.filepath) for x in extmodel.boundary]
     assert polyfile_names == ['test_model.pli']
 
 
@@ -609,14 +614,19 @@ def test_ext_add_boundary_object_per_polyline_twopolylines(tmp_path):
         """)
     
     # new ext
-    ext_new = hcdfm.ExtModel()
+    extmodel = hcdfm.ExtModel()
     forcingmodel_object = hcdfm.ForcingModel()
-    boundary_object = hcdfm.Boundary(quantity='waterlevelbnd',
-                                     locationfile=file_pli,
-                                     forcingfile=forcingmodel_object)
-    ext_add_boundary_object_per_polyline(ext_new=ext_new, boundary_object=boundary_object)
-    assert len(ext_new.boundary) == 2
-    polyfile_names = [os.path.basename(x.locationfile.filepath) for x in ext_new.boundary]
+    boundary_object = hcdfm.Boundary(
+        quantity='waterlevelbnd',
+        locationfile=file_pli,
+        forcingfile=forcingmodel_object,
+    )
+    ext_add_boundary_object_per_polyline(
+        extmodel=extmodel,
+        boundary_object=boundary_object,
+    )
+    assert len(extmodel.boundary) == 2
+    polyfile_names = [os.path.basename(x.locationfile.filepath) for x in extmodel.boundary]
     assert polyfile_names == ['name1.pli', 'name2.pli']
 
 
@@ -635,13 +645,18 @@ def test_ext_add_boundary_object_per_polyline_wrong_name(tmp_path):
         """)
     
     # new ext
-    ext_new = hcdfm.ExtModel()
+    extmodel = hcdfm.ExtModel()
     forcingmodel_object = hcdfm.ForcingModel()
-    boundary_object = hcdfm.Boundary(quantity='waterlevelbnd',
-                                     locationfile=file_pli,
-                                     forcingfile=forcingmodel_object)
+    boundary_object = hcdfm.Boundary(
+        quantity='waterlevelbnd',
+        locationfile=file_pli,
+        forcingfile=forcingmodel_object,
+    )
     with pytest.raises(ValueError) as e:
-        ext_add_boundary_object_per_polyline(ext_new=ext_new, boundary_object=boundary_object)
+        ext_add_boundary_object_per_polyline(
+            extmodel=extmodel,
+            boundary_object=boundary_object,
+        )
     assert "The names of one of the polylines in the polyfile is the same as the polyfilename" in str(e.value)
 
 

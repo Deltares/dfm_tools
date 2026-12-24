@@ -2,9 +2,12 @@
 
 ## UNRELEASED
 
+This version of dfm_tools has the modelbuilder functions updated such that all quantities are now written in the new extforcefile. This is only supported by Delft3D FM 2027.01 (DIMRset 2.31.24) and later.
+
 # Feat
 - updated `gesla4` observation source to GESLA4.1 in [#1399](https://github.com/Deltares/dfm_tools/pull/1399)
 - added `gesla` ERDDAP as observation source in [#1402](https://github.com/Deltares/dfm_tools/pull/1402)
+- modelbuilder functions write all forcings to the new extforcefile in [#1415](https://github.com/Deltares/dfm_tools/pull/1415)
 
 
 ## 0.48.0 (2026-10-29)

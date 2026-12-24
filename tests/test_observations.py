@@ -139,6 +139,7 @@ def test_ssh_catalog_subset_different_inputs():
 @pytest.mark.requiressecrets
 @pytest.mark.unittest
 @pytest.mark.parametrize("source", source_list)
+@pytest.mark.timeout(60) # useful for "gtsm3-era5-cds" since CDS downloads are terribly slow sometimes
 def test_ssh_retrieve_data(source, tmp_path):
     # ssc does not contain data, only station locations, so early return
     if source=="ssc":
