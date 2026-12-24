@@ -2,6 +2,9 @@
 
 ## UNRELEASED
 
+
+## 0.49.0 (2026-12-24)
+
 This version of dfm_tools has the modelbuilder functions updated such that all quantities are now written in the new extforcefile. This is only supported by Delft3D FM 2027.01 (DIMRset 2.31.24) and later.
 
 # Feat
