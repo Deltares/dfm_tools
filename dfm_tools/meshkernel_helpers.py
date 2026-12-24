@@ -2,7 +2,6 @@ import xugrid as xu
 import meshkernel
 import xarray as xr
 import datetime as dt
-from dfm_tools import __version__
 import getpass
 import numpy as np
 from dfm_tools.coastlines import get_coastlines_gdb
@@ -208,7 +207,9 @@ def meshkernel_to_UgridDataset(mk:meshkernel.MeshKernel, crs:(int,str) = None) -
     # temporarily assign_node_coords to avoid conversion to xr.Dataset when calling .assign_attrs()
     # TODO: to be fixed in https://github.com/Deltares/xugrid/issues/412
     uds = uds.ugrid.assign_node_coords()
-    
+
+    # import has to be local to avoid circular import
+    from dfm_tools import __version__
     uds = uds.assign_attrs({
         'institution': 'Deltares',
         'references': 'https://www.deltares.nl',

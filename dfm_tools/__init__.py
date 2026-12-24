@@ -21,7 +21,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 
 try:
-    __version__ = version("hatyan")
+    __version__ = version("dfm_tools")
 except PackageNotFoundError:  # pragma: no cover
     # Only when importing directly from source without installation
     __version__ = "unknown"
