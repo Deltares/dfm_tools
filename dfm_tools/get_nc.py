@@ -500,54 +500,67 @@ def rasterize_ugrid(uds:xu.UgridDataset, ds_like:xr.Dataset = None, resolution:f
 
 
 def plot_ztdata(data_xr_sel, varname, ax=None, only_contour=False, **kwargs):
-    """
-    
+    """Plot a time-depth section at one station in a D-Flow FM history file.
 
     Parameters
     ----------
-    data_xr : TYPE
-        DESCRIPTION.
-    varname : TYPE
-        DESCRIPTION.
-    ax : matplotlib.axes._subplots.AxesSubplot, optional
-        the figure axis. The default is None.
+    data_xr_sel : xr.Dataset
+        History dataset with one station selected.
+    varname : str
+        Variable at layer centers (laydim) or interfaces (laydimw).
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on. Defaults to the current axes.
     only_contour : bool, optional
-        Wheter to plot contour lines of the dataset. The default is False.
-    kwargs : TYPE
-        properties to give on to the pcolormesh function.
-    
-    Raises
-    ------
-    Exception
-        DESCRIPTION.
+        Draw contours at the variable's own vertical coordinates.
+    **kwargs
+        Additional arguments for pcolormesh or contour.
 
     Returns
     -------
-    pc : matplotlib.collections.QuadMesh
-        DESCRIPTION.
-    
+    matplotlib.collections.QuadMesh or matplotlib.contour.QuadContourSet
+        The plotted mesh or contours.
     """
-    
-    if not ax: ax=plt.gca()
-    
-    if len(data_xr_sel[varname].shape) != 2:
-        raise ValueError(f'unexpected number of dimensions in requested squeezed variable ({data_xr_sel[varname].shape}), first use data_xr.isel(stations=int) to select a single station') #TODO: can also have a different cause, improve message/testing?
-    
-    #repair zvalues at wl/wl (filling nans and clipping to wl/bl). bfill replaces nan values with last valid value, this is necessary to enable pcolormesh to work. clip forces data to be within bl/wl
-    #TODO: put clip in preproces_hisnc to make plotting easier?
-    data_xr_sel['zcoordinate_c'] = data_xr_sel['zcoordinate_c'].bfill(dim='laydim').clip(min=data_xr_sel.bedlevel,max=data_xr_sel.waterlevel)
-    data_xr_sel['zcoordinate_w'] = data_xr_sel['zcoordinate_w'].bfill(dim='laydimw').clip(min=data_xr_sel.bedlevel,max=data_xr_sel.waterlevel)
-    
-    # generate 2 2d grids for the x & y bounds (you can also give one 2D array as input in case of eg time varying z coordinates)
-    data_fromhis_zcor = data_xr_sel['zcoordinate_w'].to_numpy() 
-    data_fromhis_zcor = np.concatenate([data_fromhis_zcor,data_fromhis_zcor[[-1],:]],axis=0)
-    time_np = data_xr_sel.time.to_numpy()
-    time_cor = np.concatenate([time_np,time_np[[-1]]])
-    time_mesh_cor = np.tile(time_cor,(data_fromhis_zcor.shape[-1],1)).T
-    if only_contour:
-        pc = data_xr_sel[varname].plot.contour(ax=ax, x='time', y='zcoordinate_c', **kwargs)
+    if ax is None:
+        ax = plt.gca()
+
+    values = data_xr_sel[varname]
+    if values.ndim != 2:
+        raise ValueError(f'unexpected number of dimensions in requested squeezed variable ({values.shape}), first use data_xr.isel(stations=int) to select a single station')
+
+    values = values.transpose('time', ...)
+    on_interfaces = 'laydimw' in values.dims
+    if only_contour and not on_interfaces:
+        zname, dim = 'zcoordinate_c', 'laydim'
     else:
-        #pc = data_xr_sel[varname].plot.pcolormesh(ax=ax, x='time', y='zcoordinate_w', **kwargs) #TODO: not possible to put center values on interfaces, so more difficult approach needed
-        pc = ax.pcolormesh(time_mesh_cor, data_fromhis_zcor, data_xr_sel[varname], **kwargs)
-   
-    return pc
+        zname, dim = 'zcoordinate_w', 'laydimw'
+
+    # Repair missing heights and clip to the water column for plotting only.
+    z = data_xr_sel[zname].transpose('time', dim).bfill(dim=dim).clip(
+        min=data_xr_sel.bedlevel, max=data_xr_sel.waterlevel
+    )
+    if only_contour:
+        return values.assign_coords({zname: z}).plot.contour(
+            ax=ax, x='time', y=zname, **kwargs
+        )
+
+    time = data_xr_sel.time.to_numpy()
+    edges = z.to_numpy()
+    if on_interfaces:
+        # Place cell boundaries halfway between samples, bounded by the
+        # first and last interface and the first and last observation time.
+        mid_z = (edges[:, :-1] + edges[:, 1:]) / 2
+        edges = np.concatenate([edges[:, :1], mid_z, edges[:, -1:]], axis=1)
+        mid_profiles = (edges[:-1] + edges[1:]) / 2
+        edges = np.concatenate([edges[:1], mid_profiles, edges[-1:]])
+        # Whole-second timestamps may have fractional-second midpoints.
+        if np.issubdtype(time.dtype, np.datetime64):
+            time = time.astype(np.result_type(time, 'datetime64[us]'))
+        mid_time = time[:-1] + np.diff(time) / 2
+        time_edges = np.concatenate([time[:1], mid_time, time[-1:]])
+    else:
+        # Keep the existing cell boundaries for layer-centered variables.
+        edges = np.concatenate([edges, edges[-1:]])
+        time_edges = np.concatenate([time, time[-1:]])
+
+    time_grid = np.broadcast_to(time_edges[:, None], edges.shape)
+    return ax.pcolormesh(time_grid, edges, values, **kwargs)

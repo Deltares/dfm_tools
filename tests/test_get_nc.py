@@ -6,6 +6,7 @@ Created on Wed Dec 13 12:17:41 2023
 """
 
 import pytest
+import matplotlib.pyplot as plt
 import numpy as np
 import dfm_tools as dfmt
 import xarray as xr
@@ -559,3 +560,37 @@ def test_plot_ztdata():
     assert "unexpected number of dimensions in requested" in str(e.value)
     dfmt.plot_ztdata(data_xr_sel=ds_sel, varname='salinity')
     dfmt.plot_ztdata(data_xr_sel=ds_sel, varname='salinity', only_contour=True)
+
+
+@pytest.mark.unittest
+@pytest.mark.parametrize("only_contour,seconds", [(False, False), (True, False), (False, True)])
+def test_plot_ztdata_interfaces(only_contour, seconds):
+    file_nc = dfmt.data.fm_grevelingen_his(return_filepath=True)
+    with xr.open_dataset(file_nc) as ds:
+        station = ds.isel(stations=-1).load()
+
+    if seconds:
+        # The first mesh cell ends halfway through the first second.
+        time = np.datetime64("2007-11-01T00:00:00", "s") + np.arange(station.sizes["time"])
+        station = station.assign_coords(time=time)
+    original = station.zcoordinate_w.copy(deep=True)
+    fig, ax = plt.subplots()
+    try:
+        plot = dfmt.plot_ztdata(station, "tke", ax=ax, only_contour=only_contour)
+        assert plot.axes is ax
+        if not only_contour:
+            np.testing.assert_allclose(plot.get_array(), station.tke)
+            coords = plot.get_coordinates()
+            widths = np.diff(coords[:, 0, 0])
+            assert (widths > 0).all()
+            if seconds:
+                np.testing.assert_allclose(widths[[0, -1]] * 86400, 0.5, atol=1e-6)
+            z = original.clip(min=station.bedlevel, max=station.waterlevel).values
+            # First and last profiles use the original interface positions.
+            edges = coords[[0, -1], :, 1]
+            profiles = z[[0, -1]]
+            np.testing.assert_allclose(edges[:, [0, -1]], profiles[:, [0, -1]])
+            np.testing.assert_allclose(edges[:, 1:-1], (profiles[:, :-1] + profiles[:, 1:]) / 2)
+        xr.testing.assert_identical(station.zcoordinate_w, original)
+    finally:
+        plt.close(fig)
