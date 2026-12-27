@@ -9,6 +9,7 @@ import pytest
 import numpy as np
 import dfm_tools as dfmt
 import xarray as xr
+import xugrid as xu
 from dfm_tools.get_nc import (calc_dist_pythagoras,
                               calc_dist_haversine,
                               reconstruct_zw_zcc_fromz,
@@ -509,6 +510,34 @@ def test_intersect_edges():
     assert (edge_index == np.array([0, 0, 0, 1, 1, 1, 2, 2])).all()
     assert (face_index == np.array(expected_face_index)).all()
     assert intersections.shape == (8, 2, 2)
+
+
+@pytest.mark.unittest
+def test_rasterize_ugrid_with_network():
+    x = np.array([0., 1., 2.])
+    mesh = xu.Ugrid2d.from_structured_intervals1d(x, x)
+    network = xu.Ugrid1d(x[:2], x[:2], -1, np.array([[0, 1]]))
+    ds = xr.Dataset({
+        "level": (mesh.face_dimension, [1., 2., 3., 4.]),
+        "discharge": (network.edge_dimension, [12.]),
+    })
+    uds = xu.UgridDataset(ds, grids=[network, mesh])
+
+    result = dfmt.rasterize_ugrid(uds, resolution=1)
+
+    assert list(result.data_vars) == ["level"]
+    xr.testing.assert_identical(result.level, dfmt.rasterize_ugrid(uds.level, resolution=1))
+
+
+@pytest.mark.unittest
+def test_rasterize_ugrid_multiple_meshes():
+    x = np.array([0., 1., 2.])
+    meshes = [xu.Ugrid2d.from_structured_intervals1d(x, x, name=name)
+              for name in ["sea", "lake"]]
+    uds = xu.UgridDataset(grids=meshes)
+
+    with pytest.raises(ValueError, match="exactly one 2D grid"):
+        dfmt.rasterize_ugrid(uds, resolution=1)
 
 
 @pytest.mark.unittest
