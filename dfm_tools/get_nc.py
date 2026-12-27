@@ -452,28 +452,34 @@ def rasterize_ugrid(uds:xu.UgridDataset, ds_like:xr.Dataset = None, resolution:f
     
     Parameters
     ----------
-    uds : xu.UgridDataset
-        DESCRIPTION.
-    ds_like : xr.Dataset, optional
-        xr.Dataset with ed x and y variables to interpolate uds to. The default is None.
+    uds : xu.UgridDataset or xu.UgridDataArray
+        Face data on one 2D grid. If the dataset also contains 1D grids,
+        only the variables on the 2D faces are rasterized.
+    ds_like : xr.Dataset or xr.DataArray, optional
+        Object with the target x and y coordinates.
     resolution : float, optional
-        Only used if ds_like is not supplied. The default is None.
-    
+        Cell size to use if ds_like is not supplied.
+
     Raises
     ------
-    Exception
-        DESCRIPTION.
+    ValueError
+        If the dataset does not contain exactly one 2D grid.
 
     Returns
     -------
-    ds : TYPE
-        DESCRIPTION.
+    xr.Dataset or xr.DataArray
+        Data sampled at the raster cell centers.
 
     """
-    
+
     if isinstance(uds,xu.core.wrap.UgridDataset):
-        xu_facedim = uds.grid.face_dimension
-        uds_facevars = Dataset_varswithdim(uds,xu_facedim)
+        grids = [grid for grid in uds.grids if isinstance(grid, xu.Ugrid2d)]
+        if len(grids) != 1:
+            raise ValueError("rasterize_ugrid requires exactly one 2D grid. "
+                             "Select the face variables of one grid first.")
+        uds_facevars = Dataset_varswithdim(uds, grids[0].face_dimension)
+        if len(uds.grids) > 1:
+            uds = uds_facevars
         face_str = f'Dataset with {len(uds_facevars.data_vars)} face variables'
     elif isinstance(uds,xu.core.wrap.UgridDataArray):
         face_str = 'DataArray'
